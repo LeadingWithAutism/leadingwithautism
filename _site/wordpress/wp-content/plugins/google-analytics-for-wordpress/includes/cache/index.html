@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>MonsterInsights Cache System | leadingwithautism</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="MonsterInsights Cache System" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="TBD" />
+<meta property="og:description" content="TBD" />
+<link rel="canonical" href="http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/cache/" />
+<meta property="og:url" content="http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/cache/" />
+<meta property="og:site_name" content="leadingwithautism" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="MonsterInsights Cache System" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"TBD","headline":"MonsterInsights Cache System","url":"http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/cache/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/assets/css/style.css?v=73b3c867371732379344cde06072abcef82b843d">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="http://localhost:4000/">leadingwithautism</a></h1>
+      
+
+      <h1 id="monsterinsights-cache-system">MonsterInsights Cache System</h1>
+
+<p><strong>Version:</strong> 9.11.0
+<strong>Status:</strong> Production Ready</p>
+
+<h2 id="overview">Overview</h2>
+
+<p>The MonsterInsights cache system provides a unified, high-performance caching layer with automatic fallback from object cache (Redis/Memcached) to a custom database table.</p>
+
+<h2 id="architecture">Architecture</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>┌─────────────────────────────────┐
+│   Cache Request                 │
+└────────────┬────────────────────┘
+             │
+             ▼
+┌─────────────────────────────────┐
+│  MonsterInsights_Cache_Wrapper  │
+└────────────┬────────────────────┘
+             │
+             ├──► Object Cache Available?
+             │         │
+             │         ├─ YES ──► Redis/Memcached
+             │         │              └─► Fast (1-5ms)
+             │         │
+             │         └─ NO ───┐
+             │                  │
+             └──────────────────┴──► Custom Cache Table
+                                        └─► Still Fast (5-10ms)
+</code></pre></div></div>
+
+<h2 id="quick-start">Quick Start</h2>
+
+<h3 id="basic-usage">Basic Usage</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Get from cache (defaults to 'reports' group)</span>
+<span class="nv">$data</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'overview_30d'</span> <span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$data</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// Cache miss - fetch fresh data</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">fetch_report_data</span><span class="p">();</span>
+
+    <span class="c1">// Store in cache for 1 hour</span>
+    <span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="s1">'overview_30d'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">,</span> <span class="s1">'reports'</span><span class="p">,</span> <span class="no">HOUR_IN_SECONDS</span> <span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Use the data</span>
+<span class="k">return</span> <span class="nv">$data</span><span class="p">;</span>
+</code></pre></div></div>
+
+<h3 id="with-custom-group">With Custom Group</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// For non-report caching, specify the group</span>
+<span class="nv">$settings</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'plugin_settings'</span><span class="p">,</span> <span class="s1">'settings'</span> <span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$settings</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nv">$settings</span> <span class="o">=</span> <span class="nf">get_option</span><span class="p">(</span> <span class="s1">'monsterinsights_settings'</span> <span class="p">);</span>
+    <span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="s1">'plugin_settings'</span><span class="p">,</span> <span class="nv">$settings</span><span class="p">,</span> <span class="s1">'settings'</span><span class="p">,</span> <span class="no">DAY_IN_SECONDS</span> <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="api-reference">API Reference</h2>
+
+<h3 id="core-functions">Core Functions</h3>
+
+<h4 id="monsterinsights_cache_get-key-group--reports-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_get( $key, $group = 'reports' )</code></h4>
+
+<p>Retrieve cached data.</p>
+
+<p><strong>Parameters:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">$key</code> (string) - Cache key</li>
+  <li><code class="language-plaintext highlighter-rouge">$group</code> (string) - Cache group (default: ‘reports’)</li>
+</ul>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">mixed|false</code> - Cached value or false if not found</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$data</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'my_report_key'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_set-key-value-group--reports-expiration--3600-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_set( $key, $value, $group = 'reports', $expiration = 3600 )</code></h4>
+
+<p>Store data in cache.</p>
+
+<p><strong>Parameters:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">$key</code> (string) - Cache key</li>
+  <li><code class="language-plaintext highlighter-rouge">$value</code> (mixed) - Data to cache</li>
+  <li><code class="language-plaintext highlighter-rouge">$group</code> (string) - Cache group (default: ‘reports’)</li>
+  <li><code class="language-plaintext highlighter-rouge">$expiration</code> (int) - Expiration in seconds (default: 3600)</li>
+</ul>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code> - True on success, false on failure</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="s1">'my_report_key'</span><span class="p">,</span> <span class="nv">$report_data</span><span class="p">,</span> <span class="s1">'reports'</span><span class="p">,</span> <span class="no">DAY_IN_SECONDS</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_delete-key-group--reports-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_delete( $key, $group = 'reports' )</code></h4>
+
+<p>Delete cached data.</p>
+
+<p><strong>Parameters:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">$key</code> (string) - Cache key</li>
+  <li><code class="language-plaintext highlighter-rouge">$group</code> (string) - Cache group (default: ‘reports’)</li>
+</ul>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code> - True on success, false on failure</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">monsterinsights_cache_delete</span><span class="p">(</span> <span class="s1">'my_report_key'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_flush_group-group--reports-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_flush_group( $group = 'reports' )</code></h4>
+
+<p>Flush all cache in a group.</p>
+
+<p><strong>Parameters:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">$group</code> (string) - Cache group (default: ‘reports’)</li>
+</ul>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code> - True on success, false on failure</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Clear all report caches</span>
+<span class="nf">monsterinsights_cache_flush_group</span><span class="p">(</span> <span class="s1">'reports'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_flush_all"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_flush_all()</code></h4>
+
+<p>Flush all cache.</p>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code> - True on success, false on failure</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nf">monsterinsights_cache_flush_all</span><span class="p">();</span>
+</code></pre></div></div>
+
+<hr />
+
+<h3 id="utility-functions">Utility Functions</h3>
+
+<h4 id="monsterinsights_cache_exists-key-group--reports-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_exists( $key, $group = 'reports' )</code></h4>
+
+<p>Check if a cache key exists.</p>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code></p>
+
+<hr />
+
+<h4 id="monsterinsights_cache_get_stats"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_get_stats()</code></h4>
+
+<p>Get cache statistics.</p>
+
+<p><strong>Returns:</strong> Array with:</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">total_entries</code> - Total cache entries</li>
+  <li><code class="language-plaintext highlighter-rouge">valid_entries</code> - Non-expired entries</li>
+  <li><code class="language-plaintext highlighter-rouge">expired_entries</code> - Expired entries</li>
+  <li><code class="language-plaintext highlighter-rouge">total_size</code> - Total size in bytes</li>
+  <li><code class="language-plaintext highlighter-rouge">by_group</code> - Breakdown by group</li>
+  <li><code class="language-plaintext highlighter-rouge">object_cache_available</code> - Whether Redis/Memcached is available</li>
+</ul>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$stats</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get_stats</span><span class="p">();</span>
+<span class="k">echo</span> <span class="s2">"Cache hit rate: "</span> <span class="mf">.</span> <span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'valid_entries'</span><span class="p">]</span> <span class="o">/</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_entries'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span> <span class="p">)</span> <span class="mf">.</span> <span class="s2">"%"</span><span class="p">;</span>
+<span class="k">echo</span> <span class="s2">"Object cache: "</span> <span class="mf">.</span> <span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'object_cache_available'</span><span class="p">]</span> <span class="o">?</span> <span class="s1">'Yes'</span> <span class="o">:</span> <span class="s1">'No'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_cleanup"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_cleanup()</code></h4>
+
+<p>Clean up expired cache entries.</p>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">int</code> - Number of entries deleted</p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$deleted</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_cleanup</span><span class="p">();</span>
+<span class="k">echo</span> <span class="s2">"Cleaned up </span><span class="si">{</span><span class="nv">$deleted</span><span class="si">}</span><span class="s2"> expired entries"</span><span class="p">;</span>
+</code></pre></div></div>
+
+<hr />
+
+<h4 id="monsterinsights_cache_get_ttl-key-group--reports-"><code class="language-plaintext highlighter-rouge">monsterinsights_cache_get_ttl( $key, $group = 'reports' )</code></h4>
+
+<p>Get remaining time to live for a cache entry.</p>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">int|false</code> - Seconds remaining or false if not found</p>
+
+<hr />
+
+<h4 id="monsterinsights_has_object_cache"><code class="language-plaintext highlighter-rouge">monsterinsights_has_object_cache()</code></h4>
+
+<p>Check if object cache (Redis/Memcached) is available.</p>
+
+<p><strong>Returns:</strong> <code class="language-plaintext highlighter-rouge">bool</code></p>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">if</span> <span class="p">(</span> <span class="nf">monsterinsights_has_object_cache</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Using Redis/Memcached for super-fast caching!"</span><span class="p">;</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Using custom cache table"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="cache-groups">Cache Groups</h2>
+
+<p>The default group is <code class="language-plaintext highlighter-rouge">'reports'</code> since that’s the most common use case. You can use any custom group name:</p>
+
+<p><strong>Recommended Groups:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">reports</code> - Report data (default)</li>
+  <li><code class="language-plaintext highlighter-rouge">api</code> - API responses</li>
+  <li><code class="language-plaintext highlighter-rouge">settings</code> - Plugin settings</li>
+  <li><code class="language-plaintext highlighter-rouge">popular_posts</code> - Popular posts data</li>
+  <li><code class="language-plaintext highlighter-rouge">tracking</code> - Tracking data</li>
+  <li><code class="language-plaintext highlighter-rouge">temp</code> - Temporary data (short TTL)</li>
+</ul>
+
+<p><strong>Example:</strong></p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Reports (default group - no need to specify)</span>
+<span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'overview_30d'</span> <span class="p">);</span>
+
+<span class="c1">// API responses</span>
+<span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'ga_profile_data'</span><span class="p">,</span> <span class="s1">'api'</span> <span class="p">);</span>
+
+<span class="c1">// Popular posts</span>
+<span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'widget_posts'</span><span class="p">,</span> <span class="s1">'popular_posts'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="migrating-from-old-cache-system">Migrating from Old Cache System</h2>
+
+<h3 id="old-pattern-wp_optionstransients">Old Pattern (wp_options/transients)</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Old way</span>
+<span class="nv">$transient_key</span> <span class="o">=</span> <span class="s1">'monsterinsights_report_'</span> <span class="mf">.</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="n">name</span> <span class="mf">.</span> <span class="s1">'_'</span> <span class="mf">.</span> <span class="nv">$start</span> <span class="mf">.</span> <span class="s1">'_'</span> <span class="mf">.</span> <span class="nv">$end</span><span class="p">;</span>
+<span class="nv">$data</span> <span class="o">=</span> <span class="nf">get_transient</span><span class="p">(</span> <span class="nv">$transient_key</span> <span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$data</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">fetch_from_api</span><span class="p">();</span>
+    <span class="nf">set_transient</span><span class="p">(</span> <span class="nv">$transient_key</span><span class="p">,</span> <span class="nv">$data</span><span class="p">,</span> <span class="no">DAY_IN_SECONDS</span> <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="new-pattern-cache-wrapper">New Pattern (cache wrapper)</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// New way</span>
+<span class="nv">$cache_key</span> <span class="o">=</span> <span class="s1">'report_'</span> <span class="mf">.</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="n">name</span> <span class="mf">.</span> <span class="s1">'_'</span> <span class="mf">.</span> <span class="nv">$start</span> <span class="mf">.</span> <span class="s1">'_'</span> <span class="mf">.</span> <span class="nv">$end</span><span class="p">;</span>
+<span class="nv">$data</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="nv">$cache_key</span> <span class="p">);</span> <span class="c1">// defaults to 'reports' group</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$data</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">fetch_from_api</span><span class="p">();</span>
+    <span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="nv">$cache_key</span><span class="p">,</span> <span class="nv">$data</span><span class="p">,</span> <span class="s1">'reports'</span><span class="p">,</span> <span class="no">DAY_IN_SECONDS</span> <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="benefits-of-migration">Benefits of Migration</h3>
+
+<ol>
+  <li><strong>Automatic object cache usage</strong> - Redis/Memcached when available</li>
+  <li><strong>Cleaner API</strong> - Simpler function names</li>
+  <li><strong>Better performance</strong> - Custom table vs wp_options bloat</li>
+  <li><strong>No autoload issues</strong> - Cache data never autoloads</li>
+  <li><strong>Unified system</strong> - One cache system for everything</li>
+</ol>
+
+<h2 id="advanced-usage">Advanced Usage</h2>
+
+<h3 id="conditional-caching">Conditional Caching</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Only cache in production</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nb">defined</span><span class="p">(</span> <span class="s1">'WP_ENV'</span> <span class="p">)</span> <span class="o">&amp;&amp;</span> <span class="no">WP_ENV</span> <span class="o">===</span> <span class="s1">'production'</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get</span><span class="p">(</span> <span class="s1">'expensive_data'</span> <span class="p">);</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nv">$data</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="nv">$data</span> <span class="o">=</span> <span class="nf">expensive_operation</span><span class="p">();</span>
+        <span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="s1">'expensive_data'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">,</span> <span class="s1">'reports'</span><span class="p">,</span> <span class="no">HOUR_IN_SECONDS</span> <span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="c1">// Always fresh in dev</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">expensive_operation</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="cache-warming">Cache Warming</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Pre-populate cache for common requests</span>
+<span class="k">function</span> <span class="n">monsterinsights_warm_report_cache</span><span class="p">()</span> <span class="p">{</span>
+    <span class="nv">$common_reports</span> <span class="o">=</span> <span class="k">array</span><span class="p">(</span> <span class="s1">'overview'</span><span class="p">,</span> <span class="s1">'publishers'</span><span class="p">,</span> <span class="s1">'ecommerce'</span> <span class="p">);</span>
+    <span class="nv">$date_ranges</span> <span class="o">=</span> <span class="k">array</span><span class="p">(</span>
+        <span class="k">array</span><span class="p">(</span> <span class="s1">'start'</span> <span class="o">=&gt;</span> <span class="nb">date</span><span class="p">(</span> <span class="s1">'Y-m-d'</span><span class="p">,</span> <span class="nb">strtotime</span><span class="p">(</span> <span class="s1">'-7 days'</span> <span class="p">)</span> <span class="p">),</span> <span class="s1">'end'</span> <span class="o">=&gt;</span> <span class="nb">date</span><span class="p">(</span> <span class="s1">'Y-m-d'</span> <span class="p">)</span> <span class="p">),</span>
+        <span class="k">array</span><span class="p">(</span> <span class="s1">'start'</span> <span class="o">=&gt;</span> <span class="nb">date</span><span class="p">(</span> <span class="s1">'Y-m-d'</span><span class="p">,</span> <span class="nb">strtotime</span><span class="p">(</span> <span class="s1">'-30 days'</span> <span class="p">)</span> <span class="p">),</span> <span class="s1">'end'</span> <span class="o">=&gt;</span> <span class="nb">date</span><span class="p">(</span> <span class="s1">'Y-m-d'</span> <span class="p">)</span> <span class="p">),</span>
+    <span class="p">);</span>
+
+    <span class="k">foreach</span> <span class="p">(</span> <span class="nv">$common_reports</span> <span class="k">as</span> <span class="nv">$report</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="k">foreach</span> <span class="p">(</span> <span class="nv">$date_ranges</span> <span class="k">as</span> <span class="nv">$range</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$cache_key</span> <span class="o">=</span> <span class="s2">"report_</span><span class="si">{</span><span class="nv">$report</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="nv">$range</span><span class="p">[</span><span class="s1">'start'</span><span class="p">]</span><span class="si">}</span><span class="s2">_</span><span class="si">{</span><span class="nv">$range</span><span class="p">[</span><span class="s1">'end'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span>
+
+            <span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nf">monsterinsights_cache_exists</span><span class="p">(</span> <span class="nv">$cache_key</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+                <span class="nv">$data</span> <span class="o">=</span> <span class="nf">fetch_report</span><span class="p">(</span> <span class="nv">$report</span><span class="p">,</span> <span class="nv">$range</span><span class="p">[</span><span class="s1">'start'</span><span class="p">],</span> <span class="nv">$range</span><span class="p">[</span><span class="s1">'end'</span><span class="p">]</span> <span class="p">);</span>
+                <span class="nf">monsterinsights_cache_set</span><span class="p">(</span> <span class="nv">$cache_key</span><span class="p">,</span> <span class="nv">$data</span> <span class="p">);</span>
+            <span class="p">}</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+
+<span class="c1">// Run via cron</span>
+<span class="nf">add_action</span><span class="p">(</span> <span class="s1">'monsterinsights_cache_warm_cron'</span><span class="p">,</span> <span class="s1">'monsterinsights_warm_report_cache'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="debug-cache-performance">Debug Cache Performance</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Check cache performance</span>
+<span class="nf">add_action</span><span class="p">(</span> <span class="s1">'admin_notices'</span><span class="p">,</span> <span class="k">function</span><span class="p">()</span> <span class="p">{</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nf">current_user_can</span><span class="p">(</span> <span class="s1">'manage_options'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="k">return</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="nv">$stats</span> <span class="o">=</span> <span class="nf">monsterinsights_cache_get_stats</span><span class="p">();</span>
+    <span class="nv">$hit_rate</span> <span class="o">=</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_entries'</span><span class="p">]</span> <span class="o">&gt;</span> <span class="mi">0</span>
+        <span class="o">?</span> <span class="nb">round</span><span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'valid_entries'</span><span class="p">]</span> <span class="o">/</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_entries'</span><span class="p">]</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span> <span class="p">)</span>
+        <span class="o">:</span> <span class="mi">0</span><span class="p">;</span>
+
+    <span class="k">echo</span> <span class="s1">'&lt;div class="notice notice-info"&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;p&gt;&lt;strong&gt;Cache Stats:&lt;/strong&gt;&lt;/p&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;ul&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;li&gt;Hit Rate: '</span> <span class="mf">.</span> <span class="nv">$hit_rate</span> <span class="mf">.</span> <span class="s1">'%&lt;/li&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;li&gt;Valid Entries: '</span> <span class="mf">.</span> <span class="nb">number_format</span><span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'valid_entries'</span><span class="p">]</span> <span class="p">)</span> <span class="mf">.</span> <span class="s1">'&lt;/li&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;li&gt;Total Size: '</span> <span class="mf">.</span> <span class="nf">size_format</span><span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_size'</span><span class="p">]</span> <span class="p">)</span> <span class="mf">.</span> <span class="s1">'&lt;/li&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;li&gt;Object Cache: '</span> <span class="mf">.</span> <span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'object_cache_available'</span><span class="p">]</span> <span class="o">?</span> <span class="s1">'Active'</span> <span class="o">:</span> <span class="s1">'Not Available'</span> <span class="p">)</span> <span class="mf">.</span> <span class="s1">'&lt;/li&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;/ul&gt;'</span><span class="p">;</span>
+    <span class="k">echo</span> <span class="s1">'&lt;/div&gt;'</span><span class="p">;</span>
+<span class="p">});</span>
+</code></pre></div></div>
+
+<h2 id="cron-jobs">Cron Jobs</h2>
+
+<p>The cache table requires periodic cleanup of expired entries.</p>
+
+<h3 id="setup-cleanup-cron">Setup Cleanup Cron</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// In your plugin activation</span>
+<span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nf">wp_next_scheduled</span><span class="p">(</span> <span class="s1">'monsterinsights_cache_cleanup'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nf">wp_schedule_event</span><span class="p">(</span> <span class="nb">time</span><span class="p">(),</span> <span class="s1">'daily'</span><span class="p">,</span> <span class="s1">'monsterinsights_cache_cleanup'</span> <span class="p">);</span>
+<span class="p">}</span>
+
+<span class="c1">// Hook the cleanup function</span>
+<span class="nf">add_action</span><span class="p">(</span> <span class="s1">'monsterinsights_cache_cleanup'</span><span class="p">,</span> <span class="s1">'monsterinsights_cache_cleanup'</span> <span class="p">);</span>
+
+<span class="c1">// On deactivation</span>
+<span class="nf">wp_clear_scheduled_hook</span><span class="p">(</span> <span class="s1">'monsterinsights_cache_cleanup'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="performance-comparison">Performance Comparison</h2>
+
+<h3 id="before-wp_options--transients">Before (wp_options + transients)</h3>
+
+<ul>
+  <li>Cache lookup: <strong>50-100ms</strong> (database query in bloated wp_options)</li>
+  <li>Autoload penalty: <strong>+50ms per page load</strong> (all pages affected)</li>
+  <li>Hit rate: <strong>~25%</strong> (per-user caching, short TTLs)</li>
+</ul>
+
+<h3 id="after-object-cache--custom-table">After (Object Cache + Custom Table)</h3>
+
+<p><strong>With Redis/Memcached:</strong></p>
+<ul>
+  <li>Cache lookup: <strong>1-5ms</strong> (memory-based)</li>
+  <li>Autoload penalty: <strong>0ms</strong> (not in wp_options)</li>
+  <li>Hit rate: <strong>&gt;80%</strong> (shared cache, longer TTLs)</li>
+</ul>
+
+<p><strong>Without Object Cache:</strong></p>
+<ul>
+  <li>Cache lookup: <strong>5-10ms</strong> (dedicated table with indexes)</li>
+  <li>Autoload penalty: <strong>0ms</strong> (not in wp_options)</li>
+  <li>Hit rate: <strong>&gt;80%</strong> (shared cache, longer TTLs)</li>
+</ul>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3 id="cache-not-working">Cache Not Working</h3>
+
+<p>Check if table exists:</p>
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$cache_table</span> <span class="o">=</span> <span class="nf">monsterinsights_get_cache_table</span><span class="p">();</span>
+<span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">table_exists</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Cache table doesn't exist!"</span><span class="p">;</span>
+    <span class="c1">// Run migration</span>
+    <span class="k">require_once</span> <span class="no">MONSTERINSIGHTS_PLUGIN_DIR</span> <span class="mf">.</span> <span class="s1">'includes/database/loader.php'</span><span class="p">;</span>
+    <span class="nf">monsterinsights_run_database_migrations</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="object-cache-not-being-used">Object Cache Not Being Used</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nf">monsterinsights_has_object_cache</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Object cache not available. Install Redis or Memcached for better performance."</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="clear-all-cache">Clear All Cache</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Clear everything</span>
+<span class="nf">monsterinsights_cache_flush_all</span><span class="p">();</span>
+
+<span class="c1">// Or just reports</span>
+<span class="nf">monsterinsights_cache_flush_group</span><span class="p">(</span> <span class="s1">'reports'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="best-practices">Best Practices</h2>
+
+<ol>
+  <li><strong>Use descriptive cache keys</strong> - Include what’s cached in the key name</li>
+  <li><strong>Set appropriate expiration</strong> - Longer for static data, shorter for dynamic</li>
+  <li><strong>Group logically</strong> - Use groups to organize related cache</li>
+  <li><strong>Clean up on settings changes</strong> - Flush cache when settings change</li>
+  <li><strong>Monitor hit rates</strong> - Check cache stats regularly</li>
+  <li><strong>Don’t cache user-specific data in shared cache</strong> - Unless intentional</li>
+  <li><strong>Use cache warming for common requests</strong> - Pre-populate during off-peak hours</li>
+</ol>
+
+<h2 id="future-enhancements">Future Enhancements</h2>
+
+<ul class="task-list">
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cache warming scheduler</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Per-group statistics</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Admin UI for cache management</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cache invalidation on data changes</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Redis-specific optimizations (pipelining)</li>
+  <li class="task-list-item"><input type="checkbox" class="task-list-item-checkbox" disabled="disabled" />Cache preloading on plugin activation</li>
+</ul>
+
+<hr />
+
+<p><strong>Last Updated:</strong> 2025-01-11
+<strong>Maintainer:</strong> MonsterInsights Development Team</p>
+
+
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>

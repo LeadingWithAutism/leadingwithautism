@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>Freemius WordPress SDK | leadingwithautism</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="Freemius WordPress SDK" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="TBD" />
+<meta property="og:description" content="TBD" />
+<link rel="canonical" href="http://localhost:4000/wordpress/wp-content/plugins/gutena-forms/vendor/freemius/" />
+<meta property="og:url" content="http://localhost:4000/wordpress/wp-content/plugins/gutena-forms/vendor/freemius/" />
+<meta property="og:site_name" content="leadingwithautism" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="Freemius WordPress SDK" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"TBD","headline":"Freemius WordPress SDK","url":"http://localhost:4000/wordpress/wp-content/plugins/gutena-forms/vendor/freemius/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/assets/css/style.css?v=73b3c867371732379344cde06072abcef82b843d">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="http://localhost:4000/">leadingwithautism</a></h1>
+      
+
+      <h1 id="freemius-wordpress-sdk">Freemius WordPress SDK</h1>
+
+<p>Welcome to the official repository for the Freemius SDK! Adding the SDK to your WordPress plugin, theme, or add-ons, enables all the benefits that come with using the <a href="https://freemius.com">Freemius platform</a> such as:</p>
+
+<ul>
+  <li><a href="https://freemius.com/wordpress/software-licensing/">Software Licensing</a></li>
+  <li><a href="https://freemius.com/wordpress/checkout/">Secure Checkout</a></li>
+  <li><a href="https://freemius.com/wordpress/recurring-payments-subscriptions/">Subscriptions</a></li>
+  <li><a href="https://freemius.com/wordpress/automatic-software-updates/">Automatic Updates</a></li>
+  <li><a href="https://freemius.com/wordpress/collecting-eu-vat-europe/">Seamless EU VAT</a></li>
+  <li><a href="https://freemius.com/wordpress/cart-abandonment-recovery/">Cart Abandonment Recovery</a></li>
+  <li><a href="https://freemius.com/wordpress/affiliate-platform/">Affiliate Platform</a></li>
+  <li><a href="https://freemius.com/wordpress/insights/">Analytics &amp; Usage Tracking</a></li>
+  <li>
+    <p><a href="https://freemius.com/wordpress/user-dashboard/">User Dashboard</a></p>
+  </li>
+  <li><a href="https://freemius.com/wordpress/">Monetization</a></li>
+  <li><a href="https://freemius.com/wordpress/insights/">Analytics</a></li>
+  <li><a href="https://freemius.com/wordpress/features-comparison/">More…</a></li>
+</ul>
+
+<p>Freemius truly empowers developers to create prosperous subscription-based businesses.</p>
+
+<p>If you’re new to Freemius then we recommend taking a look at our <a href="https://freemius.com/help/documentation/getting-started/">Getting Started</a> guide first.</p>
+
+<p>If you’re a WordPress plugin or theme developer and are interested in monetizing with Freemius then you can <a href="https://dashboard.freemius.com/register/">sign-up for a FREE account</a>:</p>
+
+<p>https://dashboard.freemius.com/register/</p>
+
+<p>Once you have your account setup and are familiar with how it all works you’re ready to begin <a href="https://freemius.com/help/documentation/wordpress-sdk/integrating-freemius-sdk/">integrating Freemius</a> into your WordPress product</p>
+
+<p>You can see some of the existing WordPress.org plugins &amp; themes that are already utilizing the power of Freemius here:</p>
+
+<ul>
+  <li>https://profiles.wordpress.org/freemius/#content-plugins</li>
+  <li>https://includewp.com/freemius/#focus</li>
+</ul>
+
+<h2 id="code-documentation">Code Documentation</h2>
+
+<p>You can find the SDK’s documentation here:
+https://freemius.com/help/documentation/wordpress-sdk/</p>
+
+<h2 id="integrating--initializing-the-sdk">Integrating &amp; Initializing the SDK</h2>
+
+<p>As part of the integration process, you’ll need to <a href="https://freemius.com/help/documentation/getting-started/#add_the_latest_wordpress_sdk_into_your_product">add the latest version</a> of the Freemius SDK into your WordPress project.</p>
+
+<p>Then, when you’ve completed the <a href="https://freemius.com/help/documentation/getting-started/#fill_out_the_sdk_integration_form">SDK integration form</a> a snippet of code is generated which you’ll need to copy and paste into the top of your main plugin’s PHP file, right after the plugin’s header comment.</p>
+
+<p>Note: For themes, this will be in the root <code class="language-plaintext highlighter-rouge">functions.php</code> file instead.</p>
+
+<p>A typical SDK snippet will look similar to the following (your particular snippet may differ slightly depending on your integration):</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nb">function_exists</span><span class="p">(</span> <span class="s1">'my_prefix_fs'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// Create a helper function for easy SDK access.</span>
+    <span class="k">function</span> <span class="n">my_prefix_fs</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">global</span> <span class="nv">$my_prefix_fs</span><span class="p">;</span>
+
+        <span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="k">isset</span><span class="p">(</span> <span class="nv">$my_prefix_fs</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="c1">// Include Freemius SDK.</span>
+            <span class="k">require_once</span> <span class="nb">dirname</span><span class="p">(</span><span class="k">__FILE__</span><span class="p">)</span> <span class="mf">.</span> <span class="s1">'/freemius/start.php'</span><span class="p">;</span>
+
+            <span class="nv">$my_prefix_fs</span> <span class="o">=</span> <span class="nf">fs_dynamic_init</span><span class="p">(</span> <span class="k">array</span><span class="p">(</span>
+                <span class="s1">'id'</span>                  <span class="o">=&gt;</span> <span class="s1">'1234'</span><span class="p">,</span>
+                <span class="s1">'slug'</span>                <span class="o">=&gt;</span> <span class="s1">'my-new-plugin'</span><span class="p">,</span>
+                <span class="s1">'premium_slug'</span>        <span class="o">=&gt;</span> <span class="s1">'my-new-plugin-premium'</span><span class="p">,</span>
+                <span class="s1">'type'</span>                <span class="o">=&gt;</span> <span class="s1">'plugin'</span><span class="p">,</span>
+                <span class="s1">'public_key'</span>          <span class="o">=&gt;</span> <span class="s1">'pk_bAEfta69seKymZzmf2xtqq8QXHz9y'</span><span class="p">,</span>
+                <span class="s1">'is_premium'</span>          <span class="o">=&gt;</span> <span class="kc">true</span><span class="p">,</span>
+                <span class="c1">// If your plugin is a serviceware, set this option to false.</span>
+                <span class="s1">'has_premium_version'</span> <span class="o">=&gt;</span> <span class="kc">true</span><span class="p">,</span>
+                <span class="s1">'has_paid_plans'</span>      <span class="o">=&gt;</span> <span class="kc">true</span><span class="p">,</span>
+                <span class="s1">'is_org_compliant'</span>    <span class="o">=&gt;</span> <span class="kc">true</span><span class="p">,</span>
+                <span class="s1">'menu'</span>                <span class="o">=&gt;</span> <span class="k">array</span><span class="p">(</span>
+                    <span class="s1">'slug'</span>           <span class="o">=&gt;</span> <span class="s1">'my-new-plugin'</span><span class="p">,</span>
+                    <span class="s1">'parent'</span>         <span class="o">=&gt;</span> <span class="k">array</span><span class="p">(</span>
+                        <span class="s1">'slug'</span> <span class="o">=&gt;</span> <span class="s1">'options-general.php'</span><span class="p">,</span>
+                    <span class="p">),</span>
+                <span class="p">),</span>
+                <span class="c1">// Set the SDK to work in a sandbox mode (for development &amp; testing).</span>
+                <span class="c1">// IMPORTANT: MAKE SURE TO REMOVE SECRET KEY BEFORE DEPLOYMENT.</span>
+                <span class="s1">'secret_key'</span>          <span class="o">=&gt;</span> <span class="s1">'sk_ubb4yN3mzqGR2x8#P7r5&amp;@*xC$utE'</span><span class="p">,</span>
+            <span class="p">)</span> <span class="p">);</span>
+        <span class="p">}</span>
+
+        <span class="k">return</span> <span class="nv">$my_prefix_fs</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="c1">// Init Freemius.</span>
+    <span class="nf">my_prefix_fs</span><span class="p">();</span>
+    <span class="c1">// Signal that SDK was initiated.</span>
+    <span class="nf">do_action</span><span class="p">(</span> <span class="s1">'my_prefix_fs_loaded'</span> <span class="p">);</span>
+<span class="p">}</span>
+
+</code></pre></div></div>
+
+<h2 id="usage-example">Usage example</h2>
+
+<p>You can call any SDK methods by prefixing them with the shortcode function for your particular plugin/theme (specified when completing the SDK integration form in the Developer Dashboard):</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">get_upgrade_url</span><span class="p">();</span> <span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Or when calling Freemius multiple times in a scope, it’s recommended to use it with the global variable:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="k">global</span> <span class="nv">$my_prefix_fs</span><span class="p">;</span>
+    <span class="nv">$my_prefix_fs</span><span class="o">-&gt;</span><span class="nf">get_account_url</span><span class="p">();</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>There are many other SDK methods available that you can use to enhance the functionality of your WordPress product. Some of the more common use-cases are covered in the <a href="https://freemius.com/help/documentation/wordpress-sdk/gists/">Freemius SDK Gists</a> documentation.</p>
+
+<h2 id="adding-license-based-logic-examples">Adding license-based logic examples</h2>
+
+<p>Add marketing content that encourages your users to upgrade to a paid version:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_not_paying</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="k">echo</span> <span class="s1">'&lt;section&gt;&lt;h1&gt;'</span> <span class="mf">.</span> <span class="nf">esc_html__</span><span class="p">(</span><span class="s1">'Awesome Premium Features'</span><span class="p">,</span> <span class="s1">'my-plugin-slug'</span><span class="p">)</span> <span class="mf">.</span> <span class="s1">'&lt;/h1&gt;'</span><span class="p">;</span>
+        <span class="k">echo</span> <span class="s1">'&lt;a href="'</span> <span class="mf">.</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">get_upgrade_url</span><span class="p">()</span> <span class="mf">.</span> <span class="s1">'"&gt;'</span> <span class="mf">.</span>
+            <span class="nf">esc_html__</span><span class="p">(</span><span class="s1">'Upgrade Now!'</span><span class="p">,</span> <span class="s1">'my-plugin-slug'</span><span class="p">)</span> <span class="mf">.</span>
+            <span class="s1">'&lt;/a&gt;'</span><span class="p">;</span>
+        <span class="k">echo</span> <span class="s1">'&lt;/section&gt;'</span><span class="p">;</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic which will only be available in your premium plugin version:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="c1">// This "if" block will be auto removed from the Free version.</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is__premium_only</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    
+        <span class="c1">// ... premium only logic ...</span>
+        
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>To add a function which will only be available in your premium plugin version, add <code class="language-plaintext highlighter-rouge">__premium_only</code> as the suffix of the function name. Ensure that all lines that call that method directly or by hooks, are also wrapped in premium only logic:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="kd">class</span> <span class="nc">My_Plugin</span> <span class="p">{</span>
+        <span class="k">function</span> <span class="n">init</span><span class="p">()</span> <span class="p">{</span>
+            <span class="mf">...</span>
+
+            <span class="c1">// This "if" block will be auto removed from the free version.</span>
+            <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is__premium_only</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+                <span class="c1">// Init premium version.</span>
+                <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">admin_init__premium_only</span><span class="p">();</span>
+
+                <span class="nf">add_action</span><span class="p">(</span> <span class="s1">'admin_init'</span><span class="p">,</span> <span class="k">array</span><span class="p">(</span> <span class="o">&amp;</span><span class="nv">$this</span><span class="p">,</span> <span class="s1">'admin_init_hook__premium_only'</span> <span class="p">);</span>
+            <span class="p">}</span>
+
+            <span class="mf">...</span>
+        <span class="p">}</span>
+
+        <span class="c1">// This method will be only included in the premium version.</span>
+        <span class="k">function</span> <span class="n">admin_init__premium_only</span><span class="p">()</span> <span class="p">{</span>
+            <span class="mf">...</span>
+        <span class="p">}</span>
+
+        <span class="c1">// This method will be only included in the premium version.</span>
+        <span class="k">function</span> <span class="n">admin_init_hook__premium_only</span><span class="p">()</span> <span class="p">{</span>
+            <span class="mf">...</span>
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic which will only be executed for customers in your ‘professional’ plan:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_plan</span><span class="p">(</span><span class="s1">'professional'</span><span class="p">,</span> <span class="kc">true</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// .. logic related to Professional plan only ...</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic which will only be executed for customers in your ‘professional’ plan or higher plans:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_plan</span><span class="p">(</span><span class="s1">'professional'</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// ... logic related to Professional plan and higher plans ...</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic which will only be available in your premium plugin version AND will only be executed for customers in your ‘professional’ plan (and higher plans):</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="c1">// This "if" block will be auto removed from the Free version.</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_plan__premium_only</span><span class="p">(</span><span class="s1">'professional'</span><span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// ... logic related to Professional plan and higher plans ...</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic only for users in trial:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_trial</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="c1">// ... logic for users in trial ...</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<p>Add logic for specified paid plan:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+    <span class="c1">// This "if" block will be auto removed from the Free version.</span>
+    <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is__premium_only</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_plan</span><span class="p">(</span> <span class="s1">'professional'</span><span class="p">,</span> <span class="kc">true</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+
+            <span class="c1">// ... logic related to Professional plan only ...</span>
+
+        <span class="p">}</span> <span class="k">else</span> <span class="k">if</span> <span class="p">(</span> <span class="nf">my_prefix_fs</span><span class="p">()</span><span class="o">-&gt;</span><span class="nf">is_plan</span><span class="p">(</span> <span class="s1">'business'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+
+            <span class="c1">// ... logic related to Business plan and higher plans ...</span>
+
+        <span class="p">}</span>
+    <span class="p">}</span>
+<span class="cp">?&gt;</span>
+</code></pre></div></div>
+
+<h2 id="excluding-files-and-folders-from-the-free-plugin-version">Excluding files and folders from the free plugin version</h2>
+<p>There are <a href="https://freemius.com/help/documentation/wordpress-sdk/software-licensing/#excluding_files_and_folders_from_the_free_plugin_version">two ways</a> to exclude files from your free version.</p>
+
+<ol>
+  <li>Add <code class="language-plaintext highlighter-rouge">__premium_only</code> just before the file extension. For example, functions__premium_only.php will be included only in the premium plugin version. This works for all types of files, not only PHP.</li>
+  <li>Add <code class="language-plaintext highlighter-rouge">@fs_premium_only</code> a special meta tag to the plugin’s main PHP file header. Example:
+```php
+&lt;?php
+ /**
+    <ul>
+      <li>Plugin Name: My Very Awesome Plugin</li>
+      <li>Plugin URI:  http://my-awesome-plugin.com</li>
+      <li>Description: Create and manage Awesomeness right in WordPress.</li>
+      <li>Version:     1.0.0</li>
+      <li>Author:      Awesomattic</li>
+      <li>Author URI:  http://my-awesome-plugin.com/me/</li>
+      <li>License:     GPLv2</li>
+      <li>Text Domain: myplugin</li>
+      <li>Domain Path: /langs
+  *</li>
+      <li>@fs_premium_only /lib/functions.php, /premium-files/
+  */</li>
+    </ul>
+
+    <p>if ( ! defined( ‘ABSPATH’ ) ) {
+     exit;
+ }</p>
+
+    <p>// … my code …
+?&gt;
+```
+In the example plugin header above, the file <code class="language-plaintext highlighter-rouge">/lib/functions.php</code> and the directory <code class="language-plaintext highlighter-rouge">/premium-files/</code> will be removed from the free plugin version.</p>
+  </li>
+</ol>
+
+<h2 id="hooks-actions-and-filters">Hooks: Actions and Filters</h2>
+<p>Similar to WordPress’ filters and actions hooks, the Freemius WordPress SDK provides a <a href="https://freemius.com/help/documentation/wordpress-sdk/filters-actions-hooks/">collection of filters and actions</a> that enable you to customize and extend its functionality in your WordPress plugins or themes.</p>
+
+<h2 id="wordpressorg-compliance">WordPress.org Compliance</h2>
+<p>Based on <a href="https://wordpress.org/plugins/about/guidelines/">WordPress.org Guidelines</a> you are not allowed to submit a plugin that has premium code in it:</p>
+<blockquote>
+  <p>All code hosted by WordPress.org servers must be free and fully-functional. If you want to sell advanced features for a plugin (such as a “pro” version), then you must sell and serve that code from your own site, we will not host it on our servers.</p>
+</blockquote>
+
+<p>Therefore, if you want to deploy your free plugin’s version to WordPress.org, make sure you wrap all your premium code with <code class="language-plaintext highlighter-rouge">if ( my_prefix_fs()-&gt;__premium_only() )</code> or use <a href="https://freemius.com/help/documentation/wordpress-sdk/software-licensing/">some of the other methods</a> provided by the SDK to exclude premium features &amp; files from the free version.</p>
+
+<h2 id="deployment">Deployment</h2>
+<p>Zip your Freemius product’s root folder and <a href="https://freemius.com/help/documentation/selling-with-freemius/deployment/">upload it in the Deployment section</a> in the <em>Freemius Developer’s Dashboard</em>. 
+The plugin/theme will automatically be scanned and processed by a custom-developed <em>PHP Processor</em> which will auto-generate two versions of your plugin:</p>
+
+<ol>
+  <li><strong>Premium version</strong>: Identical to your uploaded version, including all code (except your <code class="language-plaintext highlighter-rouge">secret_key</code>). Will be enabled for download ONLY for your paying or in trial customers.</li>
+  <li><strong>Free version</strong>: The code stripped from all your paid features (based on the logic added wrapped in <code class="language-plaintext highlighter-rouge">{ method }__premium_only()</code>).</li>
+</ol>
+
+<p>The free version is the one that you should give your users to download. Therefore, download the free generated version and upload to your site. Or, if your plugin was WordPress.org compliant and you made sure to exclude all your premium code with the different provided techniques, you can deploy the downloaded free version to the .org repo.</p>
+
+<h2 id="license">License</h2>
+<p>Copyright (c) Freemius®, Inc.</p>
+
+<p>Licensed under the GNU general public license (version 3).</p>
+
+<h2 id="contributing">Contributing</h2>
+
+<p>Please see our <a href="CONTRIBUTING.md">contributing guide</a>.</p>
+
+
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>

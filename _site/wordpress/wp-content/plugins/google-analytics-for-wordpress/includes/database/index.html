@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- Begin Jekyll SEO tag v2.8.0 -->
+<title>MonsterInsights Database Framework | leadingwithautism</title>
+<meta name="generator" content="Jekyll v3.10.0" />
+<meta property="og:title" content="MonsterInsights Database Framework" />
+<meta property="og:locale" content="en_US" />
+<meta name="description" content="TBD" />
+<meta property="og:description" content="TBD" />
+<link rel="canonical" href="http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/database/" />
+<meta property="og:url" content="http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/database/" />
+<meta property="og:site_name" content="leadingwithautism" />
+<meta property="og:type" content="website" />
+<meta name="twitter:card" content="summary" />
+<meta property="twitter:title" content="MonsterInsights Database Framework" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","description":"TBD","headline":"MonsterInsights Database Framework","url":"http://localhost:4000/wordpress/wp-content/plugins/google-analytics-for-wordpress/includes/database/"}</script>
+<!-- End Jekyll SEO tag -->
+
+    <link rel="stylesheet" href="/assets/css/style.css?v=73b3c867371732379344cde06072abcef82b843d">
+    <!-- start custom head snippets, customize with your own _includes/head-custom.html file -->
+
+<!-- Setup Google Analytics -->
+
+
+
+<!-- You can set your favicon here -->
+<!-- link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" -->
+
+<!-- end custom head snippets -->
+
+  </head>
+  <body>
+    <div class="container-lg px-3 my-5 markdown-body">
+      
+      <h1><a href="http://localhost:4000/">leadingwithautism</a></h1>
+      
+
+      <h1 id="monsterinsights-database-framework">MonsterInsights Database Framework</h1>
+
+<p><strong>Version:</strong> 9.11.0
+<strong>Status:</strong> Production Ready</p>
+
+<h2 id="overview">Overview</h2>
+
+<p>The MonsterInsights Database Framework provides a scalable, maintainable system for managing database tables and migrations. It replaces ad-hoc database management with a structured, testable approach.</p>
+
+<h2 id="architecture">Architecture</h2>
+
+<div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>includes/database/
+├── class-db-base.php              # Abstract base for all tables
+├── class-migration.php            # Abstract base for migrations
+├── class-migration-runner.php     # Orchestrates migrations
+├── class-db-schema.php            # Schema version management
+├── loader.php                     # Loads all DB classes
+├── tables/                        # Table implementations
+│   └── class-cache-table.php
+└── migrations/                    # Migration classes
+    └── class-migration-9110-cache-table.php
+</code></pre></div></div>
+
+<h2 id="core-components">Core Components</h2>
+
+<h3 id="1-monsterinsights_db_base">1. MonsterInsights_DB_Base</h3>
+
+<p>Abstract base class for all database tables. Provides:</p>
+<ul>
+  <li>Table schema management</li>
+  <li>CRUD operations (Create, Read, Update, Delete)</li>
+  <li>Version tracking per table</li>
+  <li>Utility methods (table_exists, column_exists, etc.)</li>
+</ul>
+
+<p><strong>Example Usage:</strong></p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">My_Table</span> <span class="kd">extends</span> <span class="nc">MonsterInsights_DB_Base</span> <span class="p">{</span>
+    <span class="k">protected</span> <span class="nv">$table_name</span> <span class="o">=</span> <span class="s1">'monsterinsights_my_table'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$version</span> <span class="o">=</span> <span class="s1">'1.0.0'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$primary_key</span> <span class="o">=</span> <span class="s1">'id'</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">get_schema</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">global</span> <span class="nv">$wpdb</span><span class="p">;</span>
+        <span class="nv">$table_name</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">get_table_name</span><span class="p">();</span>
+        <span class="nv">$charset_collate</span> <span class="o">=</span> <span class="nv">$wpdb</span><span class="o">-&gt;</span><span class="nf">get_charset_collate</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="s2">"CREATE TABLE </span><span class="si">{</span><span class="nv">$table_name</span><span class="si">}</span><span class="s2"> (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            name VARCHAR(255) NOT NULL,
+            value TEXT,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY  (id),
+            KEY name (name)
+        ) </span><span class="si">{</span><span class="nv">$charset_collate</span><span class="si">}</span><span class="s2">;"</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">get_columns</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="k">array</span><span class="p">(</span>
+            <span class="s1">'id'</span>         <span class="o">=&gt;</span> <span class="s1">'BIGINT UNSIGNED NOT NULL AUTO_INCREMENT'</span><span class="p">,</span>
+            <span class="s1">'name'</span>       <span class="o">=&gt;</span> <span class="s1">'VARCHAR(255) NOT NULL'</span><span class="p">,</span>
+            <span class="s1">'value'</span>      <span class="o">=&gt;</span> <span class="s1">'TEXT'</span><span class="p">,</span>
+            <span class="s1">'created_at'</span> <span class="o">=&gt;</span> <span class="s1">'DATETIME DEFAULT CURRENT_TIMESTAMP'</span><span class="p">,</span>
+        <span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="2-monsterinsights_migration">2. MonsterInsights_Migration</h3>
+
+<p>Abstract base class for database migrations. Provides:</p>
+<ul>
+  <li>up() method for schema changes</li>
+  <li>Helper methods for common operations</li>
+  <li>Automatic logging</li>
+</ul>
+
+<p><strong>Example Usage:</strong></p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="kd">class</span> <span class="nc">MonsterInsights_Migration_9120_Add_Column</span> <span class="kd">extends</span> <span class="nc">MonsterInsights_Migration</span> <span class="p">{</span>
+    <span class="k">protected</span> <span class="nv">$version</span> <span class="o">=</span> <span class="s1">'9.12.0'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$description</span> <span class="o">=</span> <span class="s1">'Add status column to cache table'</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">up</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">table_exists</span><span class="p">(</span> <span class="s1">'monsterinsights_cache'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nc">Exception</span><span class="p">(</span> <span class="s1">'Cache table does not exist'</span> <span class="p">);</span>
+        <span class="p">}</span>
+
+        <span class="k">if</span> <span class="p">(</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">column_exists</span><span class="p">(</span> <span class="s1">'monsterinsights_cache'</span><span class="p">,</span> <span class="s1">'status'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_info</span><span class="p">(</span> <span class="s1">'Column already exists'</span> <span class="p">);</span>
+            <span class="k">return</span><span class="p">;</span>
+        <span class="p">}</span>
+
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">add_column</span><span class="p">(</span>
+            <span class="s1">'monsterinsights_cache'</span><span class="p">,</span>
+            <span class="s1">'status'</span><span class="p">,</span>
+            <span class="s1">'VARCHAR(20) DEFAULT "active"'</span>
+        <span class="p">);</span>
+
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_success</span><span class="p">(</span> <span class="s1">'Added status column'</span> <span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="3-monsterinsights_migration_runner">3. MonsterInsights_Migration_Runner</h3>
+
+<p>Orchestrates migration execution. Provides:</p>
+<ul>
+  <li>Migration registration</li>
+  <li>Execution of pending migrations</li>
+  <li>Migration history tracking</li>
+  <li>Lock mechanism to prevent concurrent runs</li>
+</ul>
+
+<p><strong>Example Usage:</strong></p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$runner</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_Migration_Runner</span><span class="p">();</span>
+<span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">register_migration</span><span class="p">(</span> <span class="s1">'MonsterInsights_Migration_9110_Cache_Table'</span> <span class="p">);</span>
+<span class="nv">$results</span> <span class="o">=</span> <span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">run_pending_migrations</span><span class="p">();</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$results</span><span class="p">[</span><span class="s1">'success'</span><span class="p">]</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"All migrations completed successfully"</span><span class="p">;</span>
+<span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Migrations failed: "</span> <span class="mf">.</span> <span class="nb">print_r</span><span class="p">(</span> <span class="nv">$results</span><span class="p">,</span> <span class="kc">true</span> <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="4-monsterinsights_db_schema">4. MonsterInsights_DB_Schema</h3>
+
+<p>Manages schema versioning. Provides:</p>
+<ul>
+  <li>Schema version tracking</li>
+  <li>Table registration</li>
+  <li>Upgrade detection</li>
+</ul>
+
+<p><strong>Example Usage:</strong></p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$schema</span> <span class="o">=</span> <span class="nf">monsterinsights_get_db_schema</span><span class="p">();</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">needs_upgrade</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="nv">$current</span> <span class="o">=</span> <span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">get_current_version</span><span class="p">();</span>
+    <span class="nv">$target</span> <span class="o">=</span> <span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">get_target_version</span><span class="p">();</span>
+    <span class="k">echo</span> <span class="s2">"Upgrade needed: </span><span class="si">{</span><span class="nv">$current</span><span class="si">}</span><span class="s2"> → </span><span class="si">{</span><span class="nv">$target</span><span class="si">}</span><span class="s2">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Get schema info for debugging</span>
+<span class="nv">$info</span> <span class="o">=</span> <span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">get_schema_info</span><span class="p">();</span>
+<span class="nb">print_r</span><span class="p">(</span> <span class="nv">$info</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="creating-a-new-table">Creating a New Table</h2>
+
+<h3 id="step-1-create-table-class">Step 1: Create Table Class</h3>
+
+<p>Create a new file in <code class="language-plaintext highlighter-rouge">includes/database/tables/</code>:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+<span class="c1">// includes/database/tables/class-my-table.php</span>
+
+<span class="kd">class</span> <span class="nc">MonsterInsights_My_Table</span> <span class="kd">extends</span> <span class="nc">MonsterInsights_DB_Base</span> <span class="p">{</span>
+    <span class="k">protected</span> <span class="nv">$table_name</span> <span class="o">=</span> <span class="s1">'monsterinsights_my_table'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$version</span> <span class="o">=</span> <span class="s1">'1.0.0'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$primary_key</span> <span class="o">=</span> <span class="s1">'id'</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">get_schema</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">global</span> <span class="nv">$wpdb</span><span class="p">;</span>
+        <span class="nv">$table_name</span> <span class="o">=</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">get_table_name</span><span class="p">();</span>
+        <span class="nv">$charset_collate</span> <span class="o">=</span> <span class="nv">$wpdb</span><span class="o">-&gt;</span><span class="nf">get_charset_collate</span><span class="p">();</span>
+
+        <span class="k">return</span> <span class="s2">"CREATE TABLE </span><span class="si">{</span><span class="nv">$table_name</span><span class="si">}</span><span class="s2"> (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            data TEXT NOT NULL,
+            PRIMARY KEY  (id)
+        ) </span><span class="si">{</span><span class="nv">$charset_collate</span><span class="si">}</span><span class="s2">;"</span><span class="p">;</span>
+    <span class="p">}</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">get_columns</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="k">array</span><span class="p">(</span>
+            <span class="s1">'id'</span>   <span class="o">=&gt;</span> <span class="s1">'BIGINT UNSIGNED NOT NULL AUTO_INCREMENT'</span><span class="p">,</span>
+            <span class="s1">'data'</span> <span class="o">=&gt;</span> <span class="s1">'TEXT NOT NULL'</span><span class="p">,</span>
+        <span class="p">);</span>
+    <span class="p">}</span>
+
+    <span class="c1">// Add custom methods for your table</span>
+    <span class="k">public</span> <span class="k">function</span> <span class="n">get_data_by_id</span><span class="p">(</span> <span class="nv">$id</span> <span class="p">)</span> <span class="p">{</span>
+        <span class="k">return</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">get</span><span class="p">(</span> <span class="nv">$id</span> <span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="step-2-create-migration-class">Step 2: Create Migration Class</h3>
+
+<p>Create a new file in <code class="language-plaintext highlighter-rouge">includes/database/migrations/</code>:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="cp">&lt;?php</span>
+<span class="c1">// includes/database/migrations/class-migration-9120-my-table.php</span>
+
+<span class="kd">class</span> <span class="nc">MonsterInsights_Migration_9120_My_Table</span> <span class="kd">extends</span> <span class="nc">MonsterInsights_Migration</span> <span class="p">{</span>
+    <span class="k">protected</span> <span class="nv">$version</span> <span class="o">=</span> <span class="s1">'9.12.0'</span><span class="p">;</span>
+    <span class="k">protected</span> <span class="nv">$description</span> <span class="o">=</span> <span class="s1">'Create my custom table'</span><span class="p">;</span>
+
+    <span class="k">public</span> <span class="k">function</span> <span class="n">up</span><span class="p">()</span> <span class="p">{</span>
+        <span class="k">require_once</span> <span class="no">MONSTERINSIGHTS_PLUGIN_DIR</span> <span class="mf">.</span> <span class="s1">'includes/database/tables/class-my-table.php'</span><span class="p">;</span>
+
+        <span class="nv">$table</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_My_Table</span><span class="p">();</span>
+
+        <span class="k">if</span> <span class="p">(</span> <span class="nv">$table</span><span class="o">-&gt;</span><span class="nf">table_exists</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_info</span><span class="p">(</span> <span class="s1">'Table already exists'</span> <span class="p">);</span>
+            <span class="k">return</span><span class="p">;</span>
+        <span class="p">}</span>
+
+        <span class="nv">$created</span> <span class="o">=</span> <span class="nv">$table</span><span class="o">-&gt;</span><span class="nf">create_table</span><span class="p">();</span>
+
+        <span class="k">if</span> <span class="p">(</span> <span class="o">!</span> <span class="nv">$created</span> <span class="p">)</span> <span class="p">{</span>
+            <span class="k">throw</span> <span class="k">new</span> <span class="nc">Exception</span><span class="p">(</span> <span class="s1">'Failed to create table'</span> <span class="p">);</span>
+        <span class="p">}</span>
+
+        <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_success</span><span class="p">(</span> <span class="s1">'Table created successfully'</span> <span class="p">);</span>
+    <span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="step-3-register-in-loader">Step 3: Register in Loader</h3>
+
+<p>Update <code class="language-plaintext highlighter-rouge">includes/database/loader.php</code>:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Add to table loading section</span>
+<span class="k">require_once</span> <span class="no">MONSTERINSIGHTS_PLUGIN_DIR</span> <span class="mf">.</span> <span class="s1">'includes/database/tables/class-my-table.php'</span><span class="p">;</span>
+
+<span class="c1">// Add to migration loading section</span>
+<span class="k">require_once</span> <span class="no">MONSTERINSIGHTS_PLUGIN_DIR</span> <span class="mf">.</span> <span class="s1">'includes/database/migrations/class-migration-9120-my-table.php'</span><span class="p">;</span>
+
+<span class="c1">// Register in monsterinsights_run_database_migrations()</span>
+<span class="nv">$migrations</span> <span class="o">=</span> <span class="k">array</span><span class="p">(</span>
+    <span class="s1">'MonsterInsights_Migration_9110_Cache_Table'</span><span class="p">,</span>
+    <span class="s1">'MonsterInsights_Migration_9120_My_Table'</span><span class="p">,</span> <span class="c1">// Add this</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="step-4-update-schema-version">Step 4: Update Schema Version</h3>
+
+<p>Update <code class="language-plaintext highlighter-rouge">class-db-schema.php</code>:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">const</span> <span class="no">CURRENT_SCHEMA_VERSION</span> <span class="o">=</span> <span class="s1">'9.12.0'</span><span class="p">;</span> <span class="c1">// Increment this</span>
+</code></pre></div></div>
+
+<h2 id="working-with-the-cache-table">Working with the Cache Table</h2>
+
+<p>The cache table is the first implementation and provides a complete example.</p>
+
+<h3 id="storing-data">Storing Data</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$cache_table</span> <span class="o">=</span> <span class="nf">monsterinsights_get_cache_table</span><span class="p">();</span>
+
+<span class="c1">// Store a value for 1 hour</span>
+<span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">set_cache</span><span class="p">(</span>
+    <span class="s1">'my_cache_key'</span><span class="p">,</span>
+    <span class="k">array</span><span class="p">(</span> <span class="s1">'data'</span> <span class="o">=&gt;</span> <span class="s1">'value'</span> <span class="p">),</span>
+    <span class="s1">'my_group'</span><span class="p">,</span>
+    <span class="no">HOUR_IN_SECONDS</span>
+<span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="retrieving-data">Retrieving Data</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$cache_table</span> <span class="o">=</span> <span class="nf">monsterinsights_get_cache_table</span><span class="p">();</span>
+
+<span class="nv">$data</span> <span class="o">=</span> <span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">get_cache</span><span class="p">(</span> <span class="s1">'my_cache_key'</span><span class="p">,</span> <span class="s1">'my_group'</span> <span class="p">);</span>
+
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$data</span> <span class="o">===</span> <span class="kc">false</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// Cache miss - fetch fresh data</span>
+    <span class="nv">$data</span> <span class="o">=</span> <span class="nf">fetch_fresh_data</span><span class="p">();</span>
+    <span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">set_cache</span><span class="p">(</span> <span class="s1">'my_cache_key'</span><span class="p">,</span> <span class="nv">$data</span><span class="p">,</span> <span class="s1">'my_group'</span><span class="p">,</span> <span class="no">HOUR_IN_SECONDS</span> <span class="p">);</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="clearing-cache">Clearing Cache</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$cache_table</span> <span class="o">=</span> <span class="nf">monsterinsights_get_cache_table</span><span class="p">();</span>
+
+<span class="c1">// Delete specific key</span>
+<span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">delete_cache</span><span class="p">(</span> <span class="s1">'my_cache_key'</span><span class="p">,</span> <span class="s1">'my_group'</span> <span class="p">);</span>
+
+<span class="c1">// Flush entire group</span>
+<span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">flush_group</span><span class="p">(</span> <span class="s1">'my_group'</span> <span class="p">);</span>
+
+<span class="c1">// Flush all cache</span>
+<span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">flush_all</span><span class="p">();</span>
+</code></pre></div></div>
+
+<h3 id="cache-statistics">Cache Statistics</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$cache_table</span> <span class="o">=</span> <span class="nf">monsterinsights_get_cache_table</span><span class="p">();</span>
+<span class="nv">$stats</span> <span class="o">=</span> <span class="nv">$cache_table</span><span class="o">-&gt;</span><span class="nf">get_stats</span><span class="p">();</span>
+
+<span class="k">echo</span> <span class="s2">"Total entries: "</span> <span class="mf">.</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_entries'</span><span class="p">];</span>
+<span class="k">echo</span> <span class="s2">"Valid entries: "</span> <span class="mf">.</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'valid_entries'</span><span class="p">];</span>
+<span class="k">echo</span> <span class="s2">"Expired entries: "</span> <span class="mf">.</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'expired_entries'</span><span class="p">];</span>
+<span class="k">echo</span> <span class="s2">"Total size: "</span> <span class="mf">.</span> <span class="nf">size_format</span><span class="p">(</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'total_size'</span><span class="p">]</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="migration-helpers">Migration Helpers</h2>
+
+<p>The Migration base class provides these helper methods:</p>
+
+<h3 id="table-operations">Table Operations</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Check if table exists</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">table_exists</span><span class="p">(</span> <span class="s1">'my_table'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// ...</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="column-operations">Column Operations</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Check if column exists</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">column_exists</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'my_column'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// ...</span>
+<span class="p">}</span>
+
+<span class="c1">// Add column</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">add_column</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">,</span> <span class="s1">'VARCHAR(20) DEFAULT "active"'</span> <span class="p">);</span>
+
+<span class="c1">// Modify column</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">modify_column</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'status'</span><span class="p">,</span> <span class="s1">'VARCHAR(50) DEFAULT "pending"'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="index-operations">Index Operations</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Check if index exists</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">index_exists</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'status_idx'</span> <span class="p">)</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="c1">// ...</span>
+<span class="p">}</span>
+
+<span class="c1">// Add index</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">add_index</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'status_idx'</span><span class="p">,</span> <span class="k">array</span><span class="p">(</span> <span class="s1">'status'</span> <span class="p">)</span> <span class="p">);</span>
+
+<span class="c1">// Add unique index</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">add_index</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'email_idx'</span><span class="p">,</span> <span class="k">array</span><span class="p">(</span> <span class="s1">'email'</span> <span class="p">),</span> <span class="s1">'UNIQUE'</span> <span class="p">);</span>
+
+<span class="c1">// Drop index</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">drop_index</span><span class="p">(</span> <span class="s1">'my_table'</span><span class="p">,</span> <span class="s1">'old_idx'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="logging">Logging</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Log success</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_success</span><span class="p">(</span> <span class="s1">'Operation completed successfully'</span> <span class="p">);</span>
+
+<span class="c1">// Log info</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_info</span><span class="p">(</span> <span class="s1">'Skipping step, already completed'</span> <span class="p">);</span>
+
+<span class="c1">// Log error</span>
+<span class="nv">$this</span><span class="o">-&gt;</span><span class="nf">log_error</span><span class="p">(</span> <span class="s1">'Failed to perform operation'</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h2 id="testing-migrations">Testing Migrations</h2>
+
+<h3 id="manual-testing">Manual Testing</h3>
+
+<ol>
+  <li><strong>Fresh Install Test</strong>
+    <ul>
+      <li>Deactivate plugin</li>
+      <li>Delete all <code class="language-plaintext highlighter-rouge">monsterinsights_*</code> options</li>
+      <li>Drop all <code class="language-plaintext highlighter-rouge">wp_monsterinsights_*</code> tables</li>
+      <li>Reactivate plugin</li>
+      <li>Verify tables created</li>
+    </ul>
+  </li>
+  <li><strong>Upgrade Test</strong>
+    <ul>
+      <li>Start with older version installed</li>
+      <li>Update to new version</li>
+      <li>Verify migrations run automatically</li>
+    </ul>
+  </li>
+  <li><strong>Re-run Test</strong>
+    <ul>
+      <li>Run migrations again</li>
+      <li>Verify they’re skipped (idempotent)</li>
+    </ul>
+  </li>
+</ol>
+
+<h3 id="programmatic-testing">Programmatic Testing</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// Get migration statistics</span>
+<span class="nv">$runner</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_Migration_Runner</span><span class="p">();</span>
+<span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">register_migrations</span><span class="p">(</span> <span class="nv">$all_migrations</span> <span class="p">);</span>
+
+<span class="nv">$stats</span> <span class="o">=</span> <span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">get_statistics</span><span class="p">();</span>
+<span class="k">echo</span> <span class="s2">"Pending: "</span> <span class="mf">.</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'pending_migrations'</span><span class="p">];</span>
+<span class="k">echo</span> <span class="s2">"Completed: "</span> <span class="mf">.</span> <span class="nv">$stats</span><span class="p">[</span><span class="s1">'completed_migrations'</span><span class="p">];</span>
+
+<span class="c1">// Check migration history</span>
+<span class="nv">$history</span> <span class="o">=</span> <span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">get_migration_history</span><span class="p">();</span>
+<span class="k">foreach</span> <span class="p">(</span> <span class="nv">$history</span> <span class="k">as</span> <span class="nv">$entry</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"</span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'version'</span><span class="p">]</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'status'</span><span class="p">]</span><span class="si">}</span><span class="s2"> in </span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'duration'</span><span class="p">]</span><span class="si">}</span><span class="s2">s</span><span class="se">\n</span><span class="s2">"</span><span class="p">;</span>
+<span class="p">}</span>
+
+<span class="c1">// Check schema status</span>
+<span class="nv">$schema</span> <span class="o">=</span> <span class="nf">monsterinsights_get_db_schema</span><span class="p">();</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">needs_upgrade</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Schema needs upgrade!</span><span class="se">\n</span><span class="s2">"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+
+<h3 id="migrations-not-running">Migrations Not Running</h3>
+
+<p>Check if migrations are locked:</p>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$runner</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_Migration_Runner</span><span class="p">();</span>
+<span class="k">if</span> <span class="p">(</span> <span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">is_locked</span><span class="p">()</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"Migrations are locked</span><span class="se">\n</span><span class="s2">"</span><span class="p">;</span>
+    <span class="c1">// Force release if needed</span>
+    <span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">force_release_lock</span><span class="p">();</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="view-migration-log">View Migration Log</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$log</span> <span class="o">=</span> <span class="nf">get_option</span><span class="p">(</span> <span class="s1">'monsterinsights_migration_log'</span><span class="p">,</span> <span class="k">array</span><span class="p">()</span> <span class="p">);</span>
+<span class="k">foreach</span> <span class="p">(</span> <span class="nv">$log</span> <span class="k">as</span> <span class="nv">$entry</span> <span class="p">)</span> <span class="p">{</span>
+    <span class="k">echo</span> <span class="s2">"</span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'timestamp'</span><span class="p">]</span><span class="si">}</span><span class="s2"> [</span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'level'</span><span class="p">]</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="nv">$entry</span><span class="p">[</span><span class="s1">'message'</span><span class="p">]</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">;</span>
+<span class="p">}</span>
+</code></pre></div></div>
+
+<h3 id="view-migration-history">View Migration History</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nv">$history</span> <span class="o">=</span> <span class="nf">get_option</span><span class="p">(</span> <span class="s1">'monsterinsights_migration_history'</span><span class="p">,</span> <span class="k">array</span><span class="p">()</span> <span class="p">);</span>
+<span class="nb">print_r</span><span class="p">(</span> <span class="nv">$history</span> <span class="p">);</span>
+</code></pre></div></div>
+
+<h3 id="reset-migrations-testing-only">Reset Migrations (Testing Only)</h3>
+
+<div class="language-php highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="c1">// WARNING: This will cause migrations to run again</span>
+<span class="nv">$runner</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_Migration_Runner</span><span class="p">();</span>
+<span class="nv">$runner</span><span class="o">-&gt;</span><span class="nf">clear_history</span><span class="p">();</span>
+
+<span class="nv">$schema</span> <span class="o">=</span> <span class="k">new</span> <span class="nc">MonsterInsights_DB_Schema</span><span class="p">();</span>
+<span class="nv">$schema</span><span class="o">-&gt;</span><span class="nf">reset_version</span><span class="p">();</span>
+</code></pre></div></div>
+
+<h2 id="best-practices">Best Practices</h2>
+
+<ol>
+  <li><strong>Always use dbDelta()</strong> for table creation - it’s idempotent</li>
+  <li><strong>Check existence before operations</strong> - use helper methods</li>
+  <li><strong>Log all operations</strong> - use logging methods</li>
+  <li><strong>Handle errors gracefully</strong> - throw exceptions for failures</li>
+  <li><strong>Test on fresh install</strong> - migrations should work from scratch</li>
+  <li><strong>Test on upgrade</strong> - migrations should work on existing installs</li>
+  <li><strong>Make migrations idempotent</strong> - safe to run multiple times</li>
+  <li><strong>Version everything</strong> - increment schema version for each migration</li>
+  <li><strong>Document changes</strong> - clear migration descriptions</li>
+  <li><strong>Keep migrations small</strong> - one logical change per migration</li>
+</ol>
+
+<h2 id="security-considerations">Security Considerations</h2>
+
+<ul>
+  <li>Never trust user input in migrations</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">$wpdb-&gt;prepare()</code> for dynamic SQL</li>
+  <li>Validate data before insertion</li>
+  <li>Use proper capability checks if triggered manually</li>
+</ul>
+
+<h2 id="performance-tips">Performance Tips</h2>
+
+<ul>
+  <li>Index frequently queried columns</li>
+  <li>Use appropriate column types (don’t use TEXT for short strings)</li>
+  <li>Consider data volume when designing schema</li>
+  <li>Batch large operations in migrations</li>
+  <li>Use <code class="language-plaintext highlighter-rouge">OPTIMIZE TABLE</code> after large deletions</li>
+</ul>
+
+<h2 id="future-enhancements">Future Enhancements</h2>
+
+<p>Potential improvements for future versions:</p>
+
+<ol>
+  <li><strong>Rollback Support</strong> - Add down() methods for reverting migrations</li>
+  <li><strong>Migration Scheduling</strong> - Run migrations in background</li>
+  <li><strong>Dry Run Mode</strong> - Test migrations without executing</li>
+  <li><strong>Migration Export</strong> - Export schema for replication</li>
+  <li><strong>Performance Profiling</strong> - Track migration execution times</li>
+  <li><strong>Parallel Execution</strong> - Run independent migrations concurrently</li>
+</ol>
+
+<h2 id="support">Support</h2>
+
+<p>For questions or issues with the database framework:</p>
+
+<ol>
+  <li>Check this documentation first</li>
+  <li>Review existing migrations as examples</li>
+  <li>Check migration logs and history</li>
+  <li>Contact the MonsterInsights development team</li>
+</ol>
+
+<h2 id="changelog">Changelog</h2>
+
+<h3 id="9110-2025-11-11">9.11.0 (2025-11-11)</h3>
+
+<ul>
+  <li>Initial database framework implementation</li>
+  <li>Created DB_Base abstract class</li>
+  <li>Created Migration system</li>
+  <li>Created Migration_Runner</li>
+  <li>Created DB_Schema manager</li>
+  <li>Implemented Cache Table as first example</li>
+  <li>Integrated with existing install.php</li>
+  <li><strong>Cache Migration Approach:</strong> Implemented cleanup-instead-of-migration for old cache data
+    <ul>
+      <li>Old cache uses incompatible key format (no date ranges)</li>
+      <li>Migration replaced with WP-Cron-based batch cleanup</li>
+      <li>Processes 100 entries per batch</li>
+      <li>Tracks progress in wp_options</li>
+      <li>Self-terminating when complete</li>
+      <li>Zero performance risk, no timeout issues</li>
+    </ul>
+  </li>
+</ul>
+
+<h2 id="migration-notes-cache-table-9110">Migration Notes: Cache Table (9.11.0)</h2>
+
+<p>The cache table migration (<code class="language-plaintext highlighter-rouge">MonsterInsights_Migration_9110_Cache_Table</code>) uses a <strong>cleanup approach</strong> instead of traditional data migration:</p>
+
+<p><strong>Why Cleanup Instead of Migration?</strong></p>
+<ul>
+  <li>Old cache keys: <code class="language-plaintext highlighter-rouge">monsterinsights_report_data_overview</code> (no dates)</li>
+  <li>New cache keys: <code class="language-plaintext highlighter-rouge">report_overview_2025-01-01_2025-01-31</code> (with dates)</li>
+  <li>Key format incompatible - accurate migration impossible without date metadata</li>
+  <li>Clean slate ensures correct key format from day one</li>
+</ul>
+
+<p><strong>How It Works:</strong></p>
+<ol>
+  <li>Migration creates cache table schema</li>
+  <li>Counts old cache entries in wp_options</li>
+  <li>Schedules cleanup via WP-Cron hook <code class="language-plaintext highlighter-rouge">monsterinsights_cleanup_old_cache_batch</code></li>
+  <li>Cleanup runs in background, 100 entries per batch every 5 seconds</li>
+  <li>Tracks progress: <code class="language-plaintext highlighter-rouge">monsterinsights_cache_cleanup_total</code>, <code class="language-plaintext highlighter-rouge">monsterinsights_cache_cleanup_processed</code></li>
+  <li>Auto-completes and cleans up progress tracking</li>
+</ol>
+
+<p><strong>Trade-offs:</strong></p>
+<ul>
+  <li>First report loads after update will fetch fresh data (one-time cache miss)</li>
+  <li>Acceptable trade-off for data accuracy and correct key format</li>
+</ul>
+
+<p><strong>Patterns Cleaned:</strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">monsterinsights_report_data_%</code></li>
+  <li><code class="language-plaintext highlighter-rouge">_transient_monsterinsights_report_%</code></li>
+  <li><code class="language-plaintext highlighter-rouge">_transient_timeout_monsterinsights_report_%</code></li>
+</ul>
+
+<hr />
+
+<p><strong>Last Updated:</strong> 2025-11-11
+<strong>Maintainer:</strong> MonsterInsights Development Team</p>
+
+
+      
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add();</script>
+  </body>
+</html>
